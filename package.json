@@ -1,0 +1,91 @@
+{
+  "name": "@ckohler72/gcp-tools",
+  "version": "1.1.6",
+  "description": "Unified CLI for managing Google Cloud Platform and Firebase projects with secrets management, deployment tracking, monitoring, and pre-deployment checks",
+  "main": "dist/cli.js",
+  "type": "module",
+  "bin": {
+    "gcp-tools": "dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "config/",
+    "scripts/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "npm run clean && npm run copy-files",
+    "clean": "rm -rf dist",
+    "copy-files": "cp -r src dist && cp -r config dist && cp -r scripts dist && chmod +x dist/cli.js",
+    "start": "node dist/cli.js",
+    "dev": "node --watch src/cli.js",
+    "test": "jest",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "format": "prettier --write src/",
+    "postinstall": "node scripts/postinstall.js",
+    "prepublishOnly": "npm run build",
+    "prepack": "npm run build",
+    "postpack": "npm run clean",
+    "publish:patch": "npm version patch && npm publish --access public",
+    "publish:minor": "npm version minor && npm publish --access public",
+    "publish:major": "npm version major && npm publish --access public"
+  },
+  "keywords": [
+    "gcp",
+    "firebase",
+    "google-cloud",
+    "deployment",
+    "secrets",
+    "monitoring",
+    "cli",
+    "devops",
+    "cloud-management",
+    "firebase-tools",
+    "google-cloud-platform",
+    "secrets-management",
+    "deployment-tracking",
+    "pre-deployment-checks"
+  ],
+  "author": {
+    "name": "Chris Kohler",
+    "email": "chris@example.com",
+    "url": "https://github.com/ckohler72"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ckohler72/gcp-tools.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ckohler72/gcp-tools/issues"
+  },
+  "homepage": "https://github.com/ckohler72/gcp-tools#readme",
+  "dependencies": {
+    "@google-cloud/secret-manager": "^5.0.0",
+    "@google-cloud/pubsub": "^4.0.0",
+    "inquirer": "^9.2.12",
+    "chalk": "^5.3.0",
+    "commander": "^11.1.0",
+    "node-fetch": "^3.3.2",
+    "ora": "^7.0.1",
+    "table": "^6.8.1",
+    "yargs": "^17.7.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "eslint": "^8.55.0",
+    "prettier": "^3.1.0",
+    "@types/node": "^20.10.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "preferGlobal": false
+}

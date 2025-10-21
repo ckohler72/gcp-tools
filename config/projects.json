@@ -1,0 +1,30 @@
+{
+  "rm-titan-dev": {
+    "projectId": "rm-titan-dev",
+    "region": "us-central1",
+    "serviceAccount": "/path/to/rm-titan-dev-sa.json",
+    "firebaseAlias": "rm-titan-dev",
+    "environment": "development"
+  },
+  "rm-titan-prod": {
+    "projectId": "rm-titan-prod",
+    "region": "us-central1", 
+    "serviceAccount": "/path/to/rm-titan-prod-sa.json",
+    "firebaseAlias": "rm-titan-prod",
+    "environment": "production"
+  },
+  "teamsWebhookUrl": "https://your-teams-webhook-url",
+  "gitlabToken": "your-gitlab-token",
+  "gitlabProjectId": "your-gitlab-project-id",
+  "gitlabUrl": "https://gitlab.com",
+  "openAiKey": "your-openai-key",
+  "openAiOrg": "your-openai-org",
+  "openAiModel": "gpt-4",
+  "jiraUrl": "https://your-jira-instance.atlassian.net",
+  "jiraEmail": "your-email@company.com",
+  "jiraApiToken": "your-jira-api-token",
+  "jiraDefaultProject": "PROJECT",
+  "jiraCustomFields": {},
+  "jiraFieldDefaults": {},
+  "jiraTransitions": {}
+}
