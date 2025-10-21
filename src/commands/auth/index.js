@@ -1,7 +1,9 @@
 /**
  * Authentication Commands
- * 
+ *
  * Unified authentication management for GCP services
+ *
+ * @format
  */
 
 import { Command } from 'commander';
@@ -17,305 +19,315 @@ const authCommand = new Command('auth');
 
 // Authenticate command
 authCommand
-  .command('login')
-  .description('Authenticate with GCP services')
-  .option('-p, --project <projectId>', 'Project ID')
-  .option('--account <email>', 'Account email')
-  .option('--service-account <path>', 'Service account key path')
-  .option('--skip-revoke', 'Skip revoking existing credentials')
-  .action(async (options) => {
-    const { config, auth, logger } = global.gcpTools;
-    
-    try {
-      let projectId = options.project;
-      
-      if (!projectId) {
-        const { selectedProject } = await inquirer.prompt([{
-          type: 'list',
-          name: 'selectedProject',
-          message: 'Select project:',
-          choices: config.getProjectIds()
-        }]);
-        projectId = selectedProject;
-      }
+	.command('login')
+	.description('Authenticate with GCP services')
+	.option('-p, --project <projectId>', 'Project ID')
+	.option('--account <email>', 'Account email')
+	.option('--service-account <path>', 'Service account key path')
+	.option('--skip-revoke', 'Skip revoking existing credentials')
+	.action(async (options) => {
+		const { config, auth, logger } = global.gcpTools;
 
-      logger.info(`Authenticating with project ${projectId}...`);
+		try {
+			let projectId = options.project;
 
-      const spinner = logger.spinner('Authenticating...');
-      spinner.start();
+			if (!projectId) {
+				const { selectedProject } = await inquirer.prompt([
+					{
+						type: 'list',
+						name: 'selectedProject',
+						message: 'Select project:',
+						choices: config.getProjectIds(),
+					},
+				]);
+				projectId = selectedProject;
+			}
+			logger.info(config.getProjectIds());
+			logger.info(`Authenticating with project ${projectId}...`);
 
-      try {
-        // Revoke existing credentials if not skipped
-        if (!options.skipRevoke) {
-          spinner.text = 'Revoking existing credentials...';
-          try {
-            await execAsync('gcloud auth revoke --all');
-            await execAsync('yes | gcloud auth application-default revoke');
-          } catch (error) {
-            // Ignore errors - credentials might not exist
-          }
-        }
+			const spinner = logger.spinner('Authenticating...');
+			spinner.start();
 
-        // Authenticate gcloud
-        spinner.text = 'Authenticating gcloud...';
-        if (options.serviceAccount) {
-          process.env.GOOGLE_APPLICATION_CREDENTIALS = options.serviceAccount;
-          await execAsync(`gcloud auth activate-service-account --key-file=${options.serviceAccount}`);
-        } else {
-          await execAsync('gcloud auth login --update-adc');
-          if (options.account) {
-            await execAsync(`gcloud config set account ${options.account}`);
-          }
-        }
+			try {
+				// Revoke existing credentials if not skipped
+				if (!options.skipRevoke) {
+					spinner.text = 'Revoking existing credentials...';
+					try {
+						await execAsync('gcloud auth revoke --all');
+						await execAsync('yes | gcloud auth application-default revoke');
+					} catch (error) {
+						// Ignore errors - credentials might not exist
+					}
+				}
 
-        // Set project
-        spinner.text = 'Setting project...';
-        await execAsync(`gcloud config set project ${projectId}`);
+				// Authenticate gcloud
+				spinner.text = 'Authenticating gcloud...';
+				if (options.serviceAccount) {
+					process.env.GOOGLE_APPLICATION_CREDENTIALS = options.serviceAccount;
+					await execAsync(
+						`gcloud auth activate-service-account --key-file=${options.serviceAccount}`
+					);
+				} else {
+					await execAsync('gcloud auth login --update-adc');
+					if (options.account) {
+						await execAsync(`gcloud config set account ${options.account}`);
+					}
+				}
 
-        // Authenticate ADC
-        spinner.text = 'Setting up Application Default Credentials...';
-        if (!options.serviceAccount) {
-          await execAsync('gcloud auth application-default login');
-        }
-        await execAsync(`gcloud auth application-default set-quota-project ${projectId}`);
+				// Set project
+				spinner.text = 'Setting project...';
+				await execAsync(`gcloud config set project ${projectId}`);
 
-        // Authenticate Firebase
-        spinner.text = 'Authenticating Firebase...';
-        try {
-          await execAsync('firebase login --reauth');
-          await execAsync(`firebase use ${projectId}`);
-        } catch (error) {
-          logger.warn('Firebase authentication failed - continuing anyway');
-        }
+				// Authenticate ADC
+				spinner.text = 'Setting up Application Default Credentials...';
+				if (!options.serviceAccount) {
+					await execAsync('gcloud auth application-default login');
+				}
+				await execAsync(
+					`gcloud auth application-default set-quota-project ${projectId}`
+				);
 
-        spinner.succeed('Authentication completed successfully');
+				// Authenticate Firebase
+				spinner.text = 'Authenticating Firebase...';
+				try {
+					await execAsync('firebase login --reauth');
+					await execAsync(`firebase use ${projectId}`);
+				} catch (error) {
+					logger.warn('Firebase authentication failed - continuing anyway');
+				}
 
-        // Verify authentication
-        logger.info('Verifying authentication...');
-        await execAsync('gcloud auth list');
-        await execAsync('gcloud config list');
-        await execAsync('gcloud auth application-default print-access-token');
+				spinner.succeed('Authentication completed successfully');
 
-        logger.success(`Successfully authenticated with project ${projectId}`);
+				// Verify authentication
+				logger.info('Verifying authentication...');
+				await execAsync('gcloud auth list');
+				await execAsync('gcloud config list');
+				await execAsync('gcloud auth application-default print-access-token');
 
-      } catch (error) {
-        spinner.fail('Authentication failed');
-        throw error;
-      }
-
-    } catch (error) {
-      logger.error('Authentication failed:', error);
-      process.exit(1);
-    }
-  });
+				logger.success(`Successfully authenticated with project ${projectId}`);
+			} catch (error) {
+				spinner.fail('Authentication failed');
+				throw error;
+			}
+		} catch (error) {
+			logger.error('Authentication failed:', error);
+			process.exit(1);
+		}
+	});
 
 // Re-authenticate command
 authCommand
-  .command('reauth')
-  .description('Re-authenticate current project')
-  .option('-p, --project <projectId>', 'Project ID')
-  .action(async (options) => {
-    const { config, auth, logger } = global.gcpTools;
-    
-    try {
-      let projectId = options.project;
-      
-      if (!projectId) {
-        const { selectedProject } = await inquirer.prompt([{
-          type: 'list',
-          name: 'selectedProject',
-          message: 'Select project:',
-          choices: config.getProjectIds()
-        }]);
-        projectId = selectedProject;
-      }
+	.command('reauth')
+	.description('Re-authenticate current project')
+	.option('-p, --project <projectId>', 'Project ID')
+	.action(async (options) => {
+		const { config, auth, logger } = global.gcpTools;
 
-      logger.info(`Re-authenticating with project ${projectId}...`);
+		try {
+			let projectId = options.project;
 
-      const spinner = logger.spinner('Re-authenticating...');
-      spinner.start();
+			if (!projectId) {
+				const { selectedProject } = await inquirer.prompt([
+					{
+						type: 'list',
+						name: 'selectedProject',
+						message: 'Select project:',
+						choices: config.getProjectIds(),
+					},
+				]);
+				projectId = selectedProject;
+			}
 
-      try {
-        // Revoke existing credentials
-        spinner.text = 'Revoking existing credentials...';
-        try {
-          await execAsync('gcloud auth revoke --all');
-          await execAsync('yes | gcloud auth application-default revoke');
-        } catch (error) {
-          // Ignore errors
-        }
+			logger.info(`Re-authenticating with project ${projectId}...`);
 
-        // Re-authenticate
-        spinner.text = 'Re-authenticating...';
-        await execAsync('gcloud auth login --update-adc');
-        await execAsync(`gcloud config set project ${projectId}`);
-        await execAsync('gcloud auth application-default login');
-        await execAsync(`gcloud auth application-default set-quota-project ${projectId}`);
+			const spinner = logger.spinner('Re-authenticating...');
+			spinner.start();
 
-        // Re-authenticate Firebase
-        spinner.text = 'Re-authenticating Firebase...';
-        try {
-          await execAsync('firebase login --reauth');
-          await execAsync(`firebase use ${projectId}`);
-        } catch (error) {
-          logger.warn('Firebase re-authentication failed - continuing anyway');
-        }
+			try {
+				// Revoke existing credentials
+				spinner.text = 'Revoking existing credentials...';
+				try {
+					await execAsync('gcloud auth revoke --all');
+					await execAsync('yes | gcloud auth application-default revoke');
+				} catch (error) {
+					// Ignore errors
+				}
 
-        spinner.succeed('Re-authentication completed successfully');
+				// Re-authenticate
+				spinner.text = 'Re-authenticating...';
+				await execAsync('gcloud auth login --update-adc');
+				await execAsync(`gcloud config set project ${projectId}`);
+				await execAsync('gcloud auth application-default login');
+				await execAsync(
+					`gcloud auth application-default set-quota-project ${projectId}`
+				);
 
-        logger.success(`Successfully re-authenticated with project ${projectId}`);
+				// Re-authenticate Firebase
+				spinner.text = 'Re-authenticating Firebase...';
+				try {
+					await execAsync('firebase login --reauth');
+					await execAsync(`firebase use ${projectId}`);
+				} catch (error) {
+					logger.warn('Firebase re-authentication failed - continuing anyway');
+				}
 
-      } catch (error) {
-        spinner.fail('Re-authentication failed');
-        throw error;
-      }
+				spinner.succeed('Re-authentication completed successfully');
 
-    } catch (error) {
-      logger.error('Re-authentication failed:', error);
-      process.exit(1);
-    }
-  });
+				logger.success(
+					`Successfully re-authenticated with project ${projectId}`
+				);
+			} catch (error) {
+				spinner.fail('Re-authentication failed');
+				throw error;
+			}
+		} catch (error) {
+			logger.error('Re-authentication failed:', error);
+			process.exit(1);
+		}
+	});
 
 // Status command
 authCommand
-  .command('status')
-  .description('Check authentication status for all projects')
-  .action(async () => {
-    const { config, auth, logger } = global.gcpTools;
-    
-    try {
-      logger.info('Checking authentication status...');
+	.command('status')
+	.description('Check authentication status for all projects')
+	.action(async () => {
+		const { config, auth, logger } = global.gcpTools;
 
-      const projects = config.getProjectIds();
-      const status = [];
+		try {
+			logger.info('Checking authentication status...');
 
-      for (const projectId of projects) {
-        const project = config.getProject(projectId);
-        
-        try {
-          // Check gcloud authentication
-          await execAsync('gcloud auth list --filter=status:ACTIVE --format="value(account)"');
-          
-          // Check ADC authentication
-          await execAsync('gcloud auth application-default print-access-token');
-          
-          // Check Firebase authentication
-          try {
-            await execAsync('firebase projects:list --json');
-            status.push({
-              projectId,
-              environment: project.environment,
-              authenticated: true,
-              current: false
-            });
-          } catch (error) {
-            status.push({
-              projectId,
-              environment: project.environment,
-              authenticated: false,
-              current: false,
-              error: 'Firebase authentication failed'
-            });
-          }
+			const projects = config.getProjectIds();
+			const status = [];
 
-        } catch (error) {
-          status.push({
-            projectId,
-            environment: project.environment,
-            authenticated: false,
-            current: false,
-            error: error.message
-          });
-        }
-      }
+			for (const projectId of projects) {
+				const project = config.getProject(projectId);
 
-      // Display status
-      logger.table(status);
+				try {
+					// Check gcloud authentication
+					await execAsync(
+						'gcloud auth list --filter=status:ACTIVE --format="value(account)"'
+					);
 
-      const authenticatedCount = status.filter(s => s.authenticated).length;
-      const totalCount = status.length;
+					// Check ADC authentication
+					await execAsync('gcloud auth application-default print-access-token');
 
-      if (authenticatedCount === totalCount) {
-        logger.success(`All ${totalCount} projects are authenticated`);
-      } else {
-        logger.warn(`${authenticatedCount}/${totalCount} projects are authenticated`);
-      }
+					// Check Firebase authentication
+					try {
+						await execAsync('firebase projects:list --json');
+						status.push({
+							projectId,
+							environment: project.environment,
+							authenticated: true,
+							current: false,
+						});
+					} catch (error) {
+						status.push({
+							projectId,
+							environment: project.environment,
+							authenticated: false,
+							current: false,
+							error: 'Firebase authentication failed',
+						});
+					}
+				} catch (error) {
+					status.push({
+						projectId,
+						environment: project.environment,
+						authenticated: false,
+						current: false,
+						error: error.message,
+					});
+				}
+			}
 
-    } catch (error) {
-      logger.error('Failed to check authentication status:', error);
-      process.exit(1);
-    }
-  });
+			// Display status
+			logger.table(status);
+
+			const authenticatedCount = status.filter((s) => s.authenticated).length;
+			const totalCount = status.length;
+
+			if (authenticatedCount === totalCount) {
+				logger.success(`All ${totalCount} projects are authenticated`);
+			} else {
+				logger.warn(
+					`${authenticatedCount}/${totalCount} projects are authenticated`
+				);
+			}
+		} catch (error) {
+			logger.error('Failed to check authentication status:', error);
+			process.exit(1);
+		}
+	});
 
 // Switch project command
 authCommand
-  .command('switch')
-  .description('Switch to a different project')
-  .option('-p, --project <projectId>', 'Project ID')
-  .action(async (options) => {
-    const { config, auth, logger } = global.gcpTools;
-    
-    try {
-      let projectId = options.project;
-      
-      if (!projectId) {
-        const { selectedProject } = await inquirer.prompt([{
-          type: 'list',
-          name: 'selectedProject',
-          message: 'Select project to switch to:',
-          choices: config.getProjectIds()
-        }]);
-        projectId = selectedProject;
-      }
+	.command('switch')
+	.description('Switch to a different project')
+	.option('-p, --project <projectId>', 'Project ID')
+	.action(async (options) => {
+		const { config, auth, logger } = global.gcpTools;
 
-      logger.info(`Switching to project ${projectId}...`);
+		try {
+			let projectId = options.project;
 
-      await auth.switchProject(projectId);
+			if (!projectId) {
+				const { selectedProject } = await inquirer.prompt([
+					{
+						type: 'list',
+						name: 'selectedProject',
+						message: 'Select project to switch to:',
+						choices: config.getProjectIds(),
+					},
+				]);
+				projectId = selectedProject;
+			}
 
-      logger.success(`Successfully switched to project ${projectId}`);
+			logger.info(`Switching to project ${projectId}...`);
 
-    } catch (error) {
-      logger.error('Failed to switch project:', error);
-      process.exit(1);
-    }
-  });
+			await auth.switchProject(projectId);
+
+			logger.success(`Successfully switched to project ${projectId}`);
+		} catch (error) {
+			logger.error('Failed to switch project:', error);
+			process.exit(1);
+		}
+	});
 
 // Setup all projects command
 authCommand
-  .command('setup-all')
-  .description('Setup authentication for all projects')
-  .option('--skip-existing', 'Skip projects that are already authenticated')
-  .action(async (options) => {
-    const { config, auth, logger } = global.gcpTools;
-    
-    try {
-      logger.info('Setting up authentication for all projects...');
+	.command('setup-all')
+	.description('Setup authentication for all projects')
+	.option('--skip-existing', 'Skip projects that are already authenticated')
+	.action(async (options) => {
+		const { config, auth, logger } = global.gcpTools;
 
-      const results = await auth.setupAllProjects();
+		try {
+			logger.info('Setting up authentication for all projects...');
 
-      // Display results
-      logger.info('Setup Results:');
-      results.forEach(result => {
-        if (result.success) {
-          logger.success(`✅ ${result.projectId}`);
-        } else {
-          logger.error(`❌ ${result.projectId}: ${result.error}`);
-        }
-      });
+			const results = await auth.setupAllProjects();
 
-      const successCount = results.filter(r => r.success).length;
-      const totalCount = results.length;
+			// Display results
+			logger.info('Setup Results:');
+			results.forEach((result) => {
+				if (result.success) {
+					logger.success(`✅ ${result.projectId}`);
+				} else {
+					logger.error(`❌ ${result.projectId}: ${result.error}`);
+				}
+			});
 
-      if (successCount === totalCount) {
-        logger.success(`All ${totalCount} projects are now authenticated`);
-      } else {
-        logger.warn(`${successCount}/${totalCount} projects are authenticated`);
-      }
+			const successCount = results.filter((r) => r.success).length;
+			const totalCount = results.length;
 
-    } catch (error) {
-      logger.error('Failed to setup authentication:', error);
-      process.exit(1);
-    }
-  });
+			if (successCount === totalCount) {
+				logger.success(`All ${totalCount} projects are now authenticated`);
+			} else {
+				logger.warn(`${successCount}/${totalCount} projects are authenticated`);
+			}
+		} catch (error) {
+			logger.error('Failed to setup authentication:', error);
+			process.exit(1);
+		}
+	});
 
 export { authCommand };
