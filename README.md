@@ -86,18 +86,18 @@ This creates a `.gcp-tools.json` file in your project directory with your config
 
 ```json
 {
-	"rm-titan-dev": {
-		"projectId": "rm-titan-dev",
+	"my-project-dev": {
+		"projectId": "my-project-dev",
 		"region": "us-central1",
 		"serviceAccount": "/path/to/dev-service-account.json",
-		"firebaseAlias": "rm-titan-dev",
+		"firebaseAlias": "my-project-dev",
 		"environment": "development"
 	},
-	"rm-titan-prod": {
-		"projectId": "rm-titan-prod",
+	"my-project-prod": {
+		"projectId": "my-project-prod",
 		"region": "us-central1",
 		"serviceAccount": "/path/to/prod-service-account.json",
-		"firebaseAlias": "rm-titan-prod",
+		"firebaseAlias": "my-project-prod",
 		"environment": "production"
 	},
 	"teamsWebhookUrl": "https://your-teams-webhook-url"
@@ -152,11 +152,11 @@ pnpm exec gcp-tools check pre-deploy --environment prod
 pnpm exec gcp-tools deploy all --environment prod --message "Release v2.0"
 
 # Manage secrets
-pnpm exec gcp-tools secrets list --project rm-titan-dev
-pnpm exec gcp-tools secrets update --project rm-titan-prod --secret API_KEY --value "new-value"
+pnpm exec gcp-tools secrets list --project my-project-dev
+pnpm exec gcp-tools secrets update --project my-project-prod --secret API_KEY --value "new-value"
 
 # Monitor deployments
-pnpm exec gcp-tools monitor deployments --project rm-titan-prod --limit 10
+pnpm exec gcp-tools monitor deployments --project my-project-prod --limit 10
 ```
 
 ## 📚 Complete Command Reference
@@ -182,15 +182,15 @@ pnpm exec gcp-tools monitor deployments --project rm-titan-prod --limit 10
 
 ### 🔐 Secrets Management
 
-| Command           | Description                | Example                                                                                            |
-| ----------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
-| `secrets list`    | List all secrets           | `pnpm exec gcp-tools secrets list --project rm-titan-dev`                                          |
-| `secrets compare` | Compare dev/prod secrets   | `pnpm exec gcp-tools secrets compare`                                                              |
-| `secrets update`  | Update secret value/labels | `pnpm exec gcp-tools secrets update --project rm-titan-prod --secret API_KEY --value "new-value"`  |
-| `secrets add`     | Add new secret             | `pnpm exec gcp-tools secrets add --project rm-titan-dev --name NEW_SECRET --value "secret-value"`  |
-| `secrets delete`  | Delete secret              | `pnpm exec gcp-tools secrets delete --project rm-titan-prod --secret OLD_SECRET`                   |
-| `secrets backup`  | Backup all secrets         | `pnpm exec gcp-tools secrets backup --project rm-titan-dev --output ./backups`                     |
-| `secrets restore` | Restore from backup        | `pnpm exec gcp-tools secrets restore --file ./backups/secrets-backup.json --project rm-titan-prod` |
+| Command           | Description                | Example                                                                                              |
+| ----------------- | -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `secrets list`    | List all secrets           | `pnpm exec gcp-tools secrets list --project my-project-dev`                                          |
+| `secrets compare` | Compare dev/prod secrets   | `pnpm exec gcp-tools secrets compare`                                                                |
+| `secrets update`  | Update secret value/labels | `pnpm exec gcp-tools secrets update --project my-project-prod --secret API_KEY --value "new-value"`  |
+| `secrets add`     | Add new secret             | `pnpm exec gcp-tools secrets add --project my-project-dev --name NEW_SECRET --value "secret-value"`  |
+| `secrets delete`  | Delete secret              | `pnpm exec gcp-tools secrets delete --project my-project-prod --secret OLD_SECRET`                   |
+| `secrets backup`  | Backup all secrets         | `pnpm exec gcp-tools secrets backup --project my-project-dev --output ./backups`                     |
+| `secrets restore` | Restore from backup        | `pnpm exec gcp-tools secrets restore --file ./backups/secrets-backup.json --project my-project-prod` |
 
 ### 🚀 Deployment Commands
 
@@ -200,17 +200,17 @@ pnpm exec gcp-tools monitor deployments --project rm-titan-prod --limit 10
 | `deploy functions` | Deploy functions only | `pnpm exec gcp-tools deploy functions --environment dev --functions "function1,function2"` |
 | `deploy hosting`   | Deploy hosting only   | `pnpm exec gcp-tools deploy hosting --environment prod --message "UI updates"`             |
 | `deploy gateway`   | Deploy API Gateway    | `pnpm exec gcp-tools deploy gateway --environment prod --api-spec ./api/spec.json`         |
-| `deploy pubsub`    | Deploy Pub/Sub topics | `pnpm exec gcp-tools deploy pubsub --project rm-titan-prod --topics "topic1,topic2"`       |
+| `deploy pubsub`    | Deploy Pub/Sub topics | `pnpm exec gcp-tools deploy pubsub --project my-project-prod --topics "topic1,topic2"`     |
 
 ### 📊 Monitoring Commands
 
-| Command               | Description                 | Example                                                                          |
-| --------------------- | --------------------------- | -------------------------------------------------------------------------------- |
-| `monitor functions`   | Monitor function status     | `pnpm exec gcp-tools monitor functions --project rm-titan-dev`                   |
-| `monitor logs`        | Check function logs         | `pnpm exec gcp-tools monitor logs --project rm-titan-prod --function myFunction` |
-| `monitor status`      | Check function status       | `pnpm exec gcp-tools monitor status --project rm-titan-dev`                      |
-| `monitor deployments` | View deployment history     | `pnpm exec gcp-tools monitor deployments --project rm-titan-dev --limit 20`      |
-| `monitor failures`    | Monitor deployment failures | `pnpm exec gcp-tools monitor failures --project rm-titan-dev --days 7`           |
+| Command               | Description                 | Example                                                                            |
+| --------------------- | --------------------------- | ---------------------------------------------------------------------------------- |
+| `monitor functions`   | Monitor function status     | `pnpm exec gcp-tools monitor functions --project my-project-dev`                   |
+| `monitor logs`        | Check function logs         | `pnpm exec gcp-tools monitor logs --project my-project-prod --function myFunction` |
+| `monitor status`      | Check function status       | `pnpm exec gcp-tools monitor status --project my-project-dev`                      |
+| `monitor deployments` | View deployment history     | `pnpm exec gcp-tools monitor deployments --project my-project-dev --limit 20`      |
+| `monitor failures`    | Monitor deployment failures | `pnpm exec gcp-tools monitor failures --project my-project-dev --days 7`           |
 
 ### 🔍 Pre-deployment Checks
 
@@ -225,13 +225,13 @@ pnpm exec gcp-tools monitor deployments --project rm-titan-prod --limit 10
 
 ### 🔑 Authentication Commands
 
-| Command          | Description             | Example                                                   |
-| ---------------- | ----------------------- | --------------------------------------------------------- |
-| `auth login`     | Authenticate with GCP   | `pnpm exec gcp-tools auth login --project rm-titan-dev`   |
-| `auth reauth`    | Re-authenticate project | `pnpm exec gcp-tools auth reauth --project rm-titan-prod` |
-| `auth status`    | Check auth status       | `pnpm exec gcp-tools auth status`                         |
-| `auth switch`    | Switch project          | `pnpm exec gcp-tools auth switch --project rm-titan-prod` |
-| `auth setup-all` | Setup all projects      | `pnpm exec gcp-tools auth setup-all`                      |
+| Command          | Description             | Example                                                     |
+| ---------------- | ----------------------- | ----------------------------------------------------------- |
+| `auth login`     | Authenticate with GCP   | `pnpm exec gcp-tools auth login --project my-project-dev`   |
+| `auth reauth`    | Re-authenticate project | `pnpm exec gcp-tools auth reauth --project my-project-prod` |
+| `auth status`    | Check auth status       | `pnpm exec gcp-tools auth status`                           |
+| `auth switch`    | Switch project          | `pnpm exec gcp-tools auth switch --project my-project-prod` |
+| `auth setup-all` | Setup all projects      | `pnpm exec gcp-tools auth setup-all`                        |
 
 ### 🔗 GitLab Integration
 
@@ -243,13 +243,13 @@ pnpm exec gcp-tools monitor deployments --project rm-titan-prod --limit 10
 
 ### 💾 Storage Management
 
-| Command           | Description                       | Example                                                                   |
-| ----------------- | --------------------------------- | ------------------------------------------------------------------------- |
-| `storage status`  | Show local storage status         | `pnpm exec gcp-tools storage status`                                      |
-| `storage export`  | Export project data               | `pnpm exec gcp-tools storage export --project rm-titan-dev --format json` |
-| `storage compare` | Compare data between environments | `pnpm exec gcp-tools storage compare --type collections`                  |
-| `storage cleanup` | Clean up old data files           | `pnpm exec gcp-tools storage cleanup --days 30`                           |
-| `storage sync`    | Sync data between environments    | `pnpm exec gcp-tools storage sync --type collections --dry-run`           |
+| Command           | Description                       | Example                                                                     |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------- |
+| `storage status`  | Show local storage status         | `pnpm exec gcp-tools storage status`                                        |
+| `storage export`  | Export project data               | `pnpm exec gcp-tools storage export --project my-project-dev --format json` |
+| `storage compare` | Compare data between environments | `pnpm exec gcp-tools storage compare --type collections`                    |
+| `storage cleanup` | Clean up old data files           | `pnpm exec gcp-tools storage cleanup --days 30`                             |
+| `storage sync`    | Sync data between environments    | `pnpm exec gcp-tools storage sync --type collections --dry-run`             |
 
 ## 🔄 Common Workflows
 
@@ -269,7 +269,7 @@ pnpm exec gcp-tools gitlab commits --branch main --environment prod
 pnpm exec gcp-tools deploy all --environment prod --message "Release v2.0"
 
 # 5. Monitor deployment status
-pnpm exec gcp-tools monitor deployments --project rm-titan-prod --limit 10
+pnpm exec gcp-tools monitor deployments --project my-project-prod --limit 10
 ```
 
 ### Secrets Management Workflow
@@ -279,13 +279,13 @@ pnpm exec gcp-tools monitor deployments --project rm-titan-prod --limit 10
 pnpm exec gcp-tools secrets compare
 
 # 2. Backup production secrets
-pnpm exec gcp-tools secrets backup --project rm-titan-prod --output ./backups
+pnpm exec gcp-tools secrets backup --project my-project-prod --output ./backups
 
 # 3. Update secrets in development
-pnpm exec gcp-tools secrets update --project rm-titan-dev --secret API_KEY --value "new-value"
+pnpm exec gcp-tools secrets update --project my-project-dev --secret API_KEY --value "new-value"
 
 # 4. Restore secrets to staging
-pnpm exec gcp-tools secrets restore --file ./backups/prod-backup.json --project rm-titan-staging --mode skip
+pnpm exec gcp-tools secrets restore --file ./backups/prod-backup.json --project my-project-staging --mode skip
 ```
 
 ### Authentication Setup Workflow
@@ -298,7 +298,7 @@ pnpm exec gcp-tools auth setup-all
 pnpm exec gcp-tools auth status
 
 # 3. Switch to production project
-pnpm exec gcp-tools auth switch --project rm-titan-prod
+pnpm exec gcp-tools auth switch --project my-project-prod
 
 # 4. Test deployment capabilities
 pnpm exec gcp-tools deploy functions --environment prod --functions "test-function"
@@ -349,44 +349,44 @@ This unified CLI replaces **50+ legacy tools**. Here's the migration mapping:
 
 ### Secrets Management
 
-- `checkSecrets.mjs` → `gcp-tools secrets compare`
-- `updateSecret.mjs` → `gcp-tools secrets update`
-- `addNewSecret.mjs` → `gcp-tools secrets add`
-- `deleteSecret.mjs` → `gcp-tools secrets delete`
-- `backupSecrets.mjs` → `gcp-tools secrets backup`
-- `restoreSecrets.mjs` → `gcp-tools secrets restore`
+- `checkSecrets.mjs` → `pnpm exec gcp-tools secrets compare`
+- `updateSecret.mjs` → `pnpm exec gcp-tools secrets update`
+- `addNewSecret.mjs` → `pnpm exec gcp-tools secrets add`
+- `deleteSecret.mjs` → `pnpm exec gcp-tools secrets delete`
+- `backupSecrets.mjs` → `pnpm exec gcp-tools secrets backup`
+- `restoreSecrets.mjs` → `pnpm exec gcp-tools secrets restore`
 
 ### Deployment
 
-- `deployFunctions.mjs` → `gcp-tools deploy functions`
-- `deployGateway.mjs` → `gcp-tools deploy gateway`
-- `deployPubSub.mjs` → `gcp-tools deploy pubsub`
-- `deploy.sh` → `gcp-tools deploy all`
+- `deployFunctions.mjs` → `pnpm exec gcp-tools deploy functions`
+- `deployGateway.mjs` → `pnpm exec gcp-tools deploy gateway`
+- `deployPubSub.mjs` → `pnpm exec gcp-tools deploy pubsub`
+- `deploy.sh` → `pnpm exec gcp-tools deploy all`
 
 ### Monitoring
 
-- `inspectCloudFunctions.mjs` → `gcp-tools monitor functions`
-- `viewFunctionDeployments.mjs` → `gcp-tools monitor deployments`
-- `quick-function-check.sh` → `gcp-tools monitor status`
+- `inspectCloudFunctions.mjs` → `pnpm exec gcp-tools monitor functions`
+- `viewFunctionDeployments.mjs` → `pnpm exec gcp-tools monitor deployments`
+- `quick-function-check.sh` → `pnpm exec gcp-tools monitor status`
 
 ### Pre-deployment Checks
 
-- `preDeployCheck.mjs` → `gcp-tools check pre-deploy`
-- `checkCollections.mjs` → `gcp-tools check collections`
-- `checkExtensions.mjs` → `gcp-tools check extensions`
-- `checkFeatureFlags.mjs` → `gcp-tools check feature-flags`
-- `checkMigrations.mjs` → `gcp-tools check migrations`
+- `preDeployCheck.mjs` → `pnpm exec gcp-tools check pre-deploy`
+- `checkCollections.mjs` → `pnpm exec gcp-tools check collections`
+- `checkExtensions.mjs` → `pnpm exec gcp-tools check extensions`
+- `checkFeatureFlags.mjs` → `pnpm exec gcp-tools check feature-flags`
+- `checkMigrations.mjs` → `pnpm exec gcp-tools check migrations`
 
 ### Authentication
 
-- `auth.sh` → `gcp-tools auth login`
-- `gcloud-reauth.sh` → `gcp-tools auth reauth`
+- `auth.sh` → `pnpm exec gcp-tools auth login`
+- `gcloud-reauth.sh` → `pnpm exec gcp-tools auth reauth`
 - `setCreds.js` → Integrated into authentication system
 
 ### GitLab Integration
 
-- `collect-gitlab-commits.mjs` → `gcp-tools gitlab commits`
-- `gitlab-commits.mjs` → `gcp-tools gitlab commits`
+- `collect-gitlab-commits.mjs` → `pnpm exec gcp-tools gitlab commits`
+- `gitlab-commits.mjs` → `pnpm exec gcp-tools gitlab commits`
 
 ## 🛠️ Troubleshooting
 
@@ -399,7 +399,7 @@ This unified CLI replaces **50+ legacy tools**. Here's the migration mapping:
 pnpm exec gcp-tools auth status
 
 # Re-authenticate if needed
-pnpm exec gcp-tools auth reauth --project rm-titan-dev
+pnpm exec gcp-tools auth reauth --project my-project-dev
 ```
 
 **Configuration Issues**
@@ -426,10 +426,10 @@ grep teamsWebhookUrl config/projects.json
 
 ```bash
 # Check function status
-pnpm exec gcp-tools monitor status --project rm-titan-dev
+pnpm exec gcp-tools monitor status --project my-project-dev
 
 # View function logs
-pnpm exec gcp-tools monitor logs --project rm-titan-dev --function function-name
+pnpm exec gcp-tools monitor logs --project my-project-dev --function function-name
 
 # Run pre-deployment checks
 pnpm exec gcp-tools check pre-deploy --environment dev
